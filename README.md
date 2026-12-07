@@ -2,7 +2,7 @@
 
 A puzzle game about a wooden toy train set. You lay track so each little engine reaches the station flying its colour, and engines can couple up and mix their paint on the way.
 
-**[Play it in your browser at trainyard.appoly.io](https://trainyard.appoly.io)**
+**[Play it in your browser at paintbox.appoly.io](https://paintbox.appoly.io)**
 
 It's free, has no ads or sign-up, and works on phones, tablets and computers. Once it has loaded you can add it to your home screen and play offline.
 
