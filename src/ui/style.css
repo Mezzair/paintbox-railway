@@ -1,0 +1,273 @@
+/* Paintbox Railway: a wooden toy train set on a sky-blue painted play table.
+   Buttons are chunky painted blocks; the board is a green baseboard in a wooden rim. */
+
+/* Nunito is the rounded fallback where the platform has no rounded system face
+   (Android, Windows, Linux). One variable file per subset covers every weight. */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('./fonts/nunito-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('./fonts/nunito-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root {
+  color-scheme: light;
+  --table: #a6d7ec;
+  --table-plank: #9ccfe6;
+  --ink: #15304a;
+  --muted: #284f69;
+  --wood: #c98a4b;
+  --wood-dark: #8f5527;
+  --block: #fdebc8;
+  --signal: #d8392a;
+  --grass: #9fca7e;
+  --good: #14612f;
+  --bad: #a3221a;
+  --target: 44px;
+  --display: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  font-family: var(--display);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  /* Painted planks: a faint seam every few centimetres. */
+  background:
+    repeating-linear-gradient(180deg, transparent 0 86px, #ffffff2e 86px 88px, #6aa9c71f 88px 90px),
+    var(--table);
+  color: var(--ink);
+  overscroll-behavior: none;
+}
+::selection { background: #ffd66b; color: var(--ink); }
+.app {
+  max-width: 560px;
+  height: 100dvh;
+  min-height: 460px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bar { display: flex; align-items: center; gap: 12px; }
+.bar h1 {
+  flex: 1;
+  margin: 0;
+  font: 800 1.4rem/1.15 var(--display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.count {
+  font: 700 0.95rem var(--display);
+  font-variant-numeric: tabular-nums;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ffffffa8;
+  white-space: nowrap;
+}
+.hint { margin: 0; color: var(--muted); min-height: 2.6em; text-wrap: pretty; line-height: 1.3; }
+.status { margin: 0; min-height: 1.4em; font-weight: 700; }
+.status[data-kind='bad'] { color: var(--bad); }
+.status[data-kind='good'] { color: var(--good); }
+.board {
+  /* Takes whatever height the column leaves, so the controls sit at the bottom
+     within thumb reach; the canvas is the largest square that fits inside,
+     centred, with room for its rim. */
+  flex: 1 1 auto;
+  min-height: 200px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.board canvas {
+  display: block;
+  width: min(100cqw - 16px, 100cqh - 16px);
+  height: min(100cqw - 16px, 100cqh - 16px);
+  border-radius: 6px;
+  background: var(--grass);
+  /* A wooden rim around the baseboard, resting on the table. Flat shadows only. */
+  box-shadow:
+    0 0 0 6px var(--wood),
+    0 0 0 8px var(--wood-dark),
+    0 7px 0 8px #3d74913d;
+  color: var(--ink);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+.board canvas.cheer { animation: hop 0.7s ease-out; }
+.board canvas.jolt { animation: jolt 0.4s ease-out; }
+@keyframes jolt {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  15% { transform: translate(-5px, 2px) rotate(-0.5deg); }
+  35% { transform: translate(4px, -2px) rotate(0.4deg); }
+  55% { transform: translate(-3px, 1px) rotate(-0.2deg); }
+  78% { transform: translate(2px, 0) rotate(0.1deg); }
+}
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-7px); }
+  50% { transform: translateY(0); }
+  70% { transform: translateY(-3px); }
+}
+.controls { display: flex; flex-direction: column; gap: 8px; padding-bottom: 3px; }
+.controls .row { display: flex; align-items: center; gap: 8px; }
+.controls .end { margin-left: auto; }
+.board canvas.erasing { cursor: cell; }
+button {
+  min-height: var(--target);
+  min-width: var(--target);
+  padding: 0 13px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--block);
+  color: var(--ink);
+  font: 700 1rem var(--display);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
+}
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+button:disabled { opacity: 0.45; cursor: default; box-shadow: 0 1px 0 var(--ink); transform: translateY(2px); }
+button[aria-pressed='true']:not(.icon) { background: var(--ink); color: var(--block); }
+button.primary { background: var(--signal); color: #fff; margin-left: auto; padding: 0 16px; }
+button.icon { padding: 0; display: grid; place-items: center; }
+button.icon .off { display: none; }
+button.icon[aria-pressed='false'] .on { display: none; }
+button.icon[aria-pressed='false'] .off { display: inline; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.speed { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; flex: 1; min-width: 0; }
+/* The speed lever: a painted slot with a red knob, matching the blocks.
+   The hit area stays a full touch target; focus rings the knob, not the box. */
+.speed input {
+  flex: 1;
+  min-width: 48px;
+  max-width: 150px;
+  min-height: var(--target);
+  margin: 0;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.speed input:focus-visible { outline: none; }
+.speed input::-webkit-slider-runnable-track {
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--block);
+}
+.speed input::-moz-range-track {
+  height: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--block);
+}
+.speed input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.speed input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.speed input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--ink); outline-offset: 2px; }
+.speed input:focus-visible::-moz-range-thumb { outline: 3px solid var(--ink); outline-offset: 2px; }
+dialog {
+  width: min(92vw, 420px);
+  max-height: 86dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #15304a66 transparent;
+  scrollbar-width: thin;
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  background: #f1f9fd;
+  color: var(--ink);
+  padding: 16px;
+  box-shadow: 0 6px 0 var(--ink);
+}
+dialog::backdrop { background: #15304a73; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; }
+.dialog-head h2 { margin: 0; font: 800 1.3rem var(--display); }
+.level-list { list-style: none; margin: 14px 0 0; padding: 0 0 4px; display: grid; gap: 9px; }
+.level-list button { width: 100%; text-align: left; display: flex; gap: 10px; align-items: center; font-weight: 650; }
+.level-list button[aria-current='true'] { background: #ffd66b; }
+.level-list .num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+.level-list .mark { margin-left: auto; color: var(--good); font-weight: 800; }
+.level-list .mark.locked { color: var(--muted); font-weight: 600; font-size: 0.85em; }
+.key { margin-top: 18px; border-top: 2px dashed #15304a40; padding-top: 12px; }
+.keys { display: none; margin-top: 16px; border-top: 2px dashed #15304a40; padding-top: 12px; }
+@media (hover: hover) and (pointer: fine) {
+  .keys { display: block; }
+}
+.keys h3 { margin: 0 0 8px; font: 800 1.05rem var(--display); }
+.keys dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 12px; }
+.keys dl div { display: flex; align-items: baseline; gap: 8px; }
+.keys dt { flex: none; min-width: 4.6em; }
+.keys dd { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.keys p { margin: 10px 0 0; color: var(--muted); font-size: 0.9rem; }
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--block);
+  box-shadow: 0 2px 0 var(--ink);
+  font: 700 0.8rem var(--display);
+  text-align: center;
+}
+.key h3 { margin: 0; font: 800 1.05rem var(--display); }
+.key p { margin: 4px 0 10px; color: var(--muted); font-size: 0.9rem; text-wrap: pretty; }
+.key ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; }
+.key li { display: flex; align-items: center; gap: 8px; }
+.key canvas { width: 52px; height: 34px; flex: none; }
+.key li span { display: flex; flex-direction: column; line-height: 1.2; font-weight: 700; }
+.key small { color: var(--muted); font-weight: 500; }
+@media (max-width: 360px) {
+  .bar { gap: 8px; }
+  .bar h1 { font-size: 1.2rem; }
+  button { padding: 0 11px; }
+}
+@media (max-height: 620px) {
+  .app { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  .board canvas.cheer, .board canvas.jolt { animation: none; }
+}
