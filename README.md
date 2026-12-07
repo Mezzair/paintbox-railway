@@ -26,7 +26,7 @@ It installs as an app (PWA) and plays offline once loaded.
 npm install
 npm run dev        # Vite dev server
 npm test           # engine tests (Vitest)
-npm run build      # type-check, then build to dist/
+npm run build      # type-check, then build to .cloudflare/output/v1/
 npm run preview    # serve the production build
 ```
 
@@ -34,12 +34,13 @@ The simulation lives in `src/engine/` with no DOM dependencies. `src/ui/` draws 
 
 ## Deploying
 
-`npm run build` produces a fully static site in `dist/`. It uses relative paths, so it works from a domain root or a subfolder, and any static host will do. On Cloudflare, the `cf` CLI can deploy it as a Worker with static assets:
+It's live at **https://trainyard.appoly.io**, served by a Cloudflare Worker with static assets. `cloudflare.config.ts` sets the Worker name (`trainyard`) and the custom domain. To ship a new version:
 
 ```sh
-cf auth login
-cf deploy --dry-run   # first run sets the project up for Cloudflare
-cf deploy
+npm test
+npm run deploy     # cf deploy: builds with Vite, uploads, and routes the domain
 ```
 
-The first run of `cf deploy` detects Vite, adds Cloudflare's Vite plugin and writes a `cloudflare.config.ts`. Review and commit those changes.
+`cf deploy` runs `vite build` directly, so run `npm run typecheck` first if you've touched types. You need to be signed in with `cf auth login` (or have `CLOUDFLARE_API_TOKEN` set) on the account that holds the domain.
+
+Builds land in `.cloudflare/output/v1/`. They use relative paths, so the same files work on any static host, at a domain root or in a subfolder.
