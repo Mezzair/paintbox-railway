@@ -1,26 +1,50 @@
 # Paintbox Railway
 
-A toy train puzzle for the browser. Lay wooden track so every little engine reaches a station flying its colour, coupling and repainting along the way.
+A puzzle game about a wooden toy train set. You lay track so each little engine reaches the station flying its colour, and engines can couple up and mix their paint on the way.
 
-## Why this exists
+**[Play it in your browser at trainyard.appoly.io](https://trainyard.appoly.io)**
 
-I loved [Trainyard](https://en.wikipedia.org/wiki/Trainyard), Matt Rix's 2010 iOS puzzle game, and wanted to play something like it again. This is my take on its core idea: drag track between stations, mix colours by merging trains, and send everything home at once.
+It's free, has no ads or sign-up, and works on phones, tablets and computers. Once it has loaded you can add it to your home screen and play offline.
 
-Paintbox Railway has its own name, art, sound and code. It is a fan project, not affiliated with or endorsed by Trainyard or its creator. If you've never played the original, it's worth tracking down.
+![A Paintbox Railway board with red, yellow and blue engines running on curved wooden track](public/og.png)
 
 ## How to play
 
-- **Drag** across the board to lay track from a shed to a station.
-- **Full steam!** sets the engines off. Every station has to get the colour its flag asks for.
-- Engines that meet on the same track at the same moment **couple up and mix their paint**: red + yellow makes orange, yellow + blue makes green, red + blue makes purple, and all three make brown.
-- **Paint shops** repaint an engine as it passes through. **Points** send engines alternately down each branch (tap a junction to choose which way the first one goes). **Tunnels** and **scenery** shape where track can run.
-- Solve a layout to unlock the next one. There are 24 in all, and progress saves in the browser.
+Drag across the board to lay track from a shed to a station, then press "Full steam!" to set the engines off. Each station flies a flag, and it only accepts an engine painted that colour.
 
-With a keyboard: <kbd>Space</kbd> run or stop, <kbd>P</kbd> pause, <kbd>S</kbd> step one tick, <kbd>1</kbd>–<kbd>5</kbd> speed, <kbd>E</kbd> erase, <kbd>Z</kbd> / <kbd>Shift</kbd>+<kbd>Z</kbd> undo and redo, <kbd>Delete</kbd> clear, <kbd>M</kbd> sound, <kbd>L</kbd> layouts. With a mouse, right-drag erases.
+Engines that land on the same piece of track at the same moment couple up and mix their paint. Red and yellow make orange, yellow and blue make green, red and blue make purple, and all three make brown. Paint shops repaint any engine that passes through them.
 
-It installs as an app (PWA) and plays offline once loaded.
+Points send engines down each branch in turn; tap a junction to choose which way the first engine goes. Tunnels and scenery limit where you can lay track.
 
-## Development
+There are 24 layouts. Solving one unlocks the next, and your progress is saved in your browser.
+
+If something goes wrong, the game tells you why: an engine ran off the end of the track, reached the wrong station, or a station was left waiting. Tap the board to go back to building.
+
+### Keyboard shortcuts
+
+| Key | Does |
+| --- | --- |
+| <kbd>Space</kbd> | Run or stop |
+| <kbd>P</kbd> | Pause or resume |
+| <kbd>S</kbd> | Step one tick |
+| <kbd>1</kbd> to <kbd>5</kbd> | Speed |
+| <kbd>E</kbd> | Erase on or off |
+| <kbd>Z</kbd> / <kbd>Shift</kbd>+<kbd>Z</kbd> | Undo / redo |
+| <kbd>Delete</kbd> | Clear the track |
+| <kbd>M</kbd> | Sound on or off |
+| <kbd>L</kbd> | Layouts |
+
+With a mouse, dragging with the right button erases.
+
+## Why I made it
+
+I loved [Trainyard](https://en.wikipedia.org/wiki/Trainyard), Matt Rix's 2010 puzzle game for iPhone, and wanted to play something like it again. Paintbox Railway is my version of its central idea: draw track between stations and mix colours by merging trains.
+
+The name, art, sound and code here are my own. This is a fan project, and it isn't affiliated with or endorsed by Trainyard or its creator. If you've never played the original, it's worth tracking down.
+
+## Running it yourself
+
+You'll need Node.js. Then:
 
 ```sh
 npm install
@@ -30,17 +54,18 @@ npm run build      # type-check, then build to .cloudflare/output/v1/
 npm run preview    # serve the production build
 ```
 
-The simulation lives in `src/engine/` with no DOM dependencies. `src/ui/` draws the board on a canvas, plays the sound and handles input, and `src/levels.ts` holds the layouts. The service worker (`public/sw.js`) only registers in production builds.
+The game rules live in `src/engine/` and don't touch the page, so they're easy to test. `src/ui/` draws the board on a canvas and handles sound and input, and `src/levels.ts` holds the layouts. The offline service worker (`public/sw.js`) only registers in production builds.
+
+The build is a plain static site with relative paths, so you can host it anywhere, at a domain root or in a subfolder.
 
 ## Deploying
 
-It's live at **https://trainyard.appoly.io**, served by a Cloudflare Worker with static assets. `cloudflare.config.ts` sets the Worker name (`trainyard`) and the custom domain. To ship a new version:
+The live site runs on Cloudflare Workers with static assets. `cloudflare.config.ts` sets the Worker name and custom domain. To ship a new version:
 
 ```sh
+npm run typecheck
 npm test
-npm run deploy     # cf deploy: builds with Vite, uploads, and routes the domain
+npm run deploy     # cf deploy: builds with Vite, uploads and updates the domain
 ```
 
-`cf deploy` runs `vite build` directly, so run `npm run typecheck` first if you've touched types. You need to be signed in with `cf auth login` (or have `CLOUDFLARE_API_TOKEN` set) on the account that holds the domain.
-
-Builds land in `.cloudflare/output/v1/`. They use relative paths, so the same files work on any static host, at a domain root or in a subfolder.
+`cf deploy` runs `vite build` directly and skips the type-check, which is why it's listed separately above. You need to be signed in with `cf auth login`, or have `CLOUDFLARE_API_TOKEN` set, on the Cloudflare account that holds the domain.
